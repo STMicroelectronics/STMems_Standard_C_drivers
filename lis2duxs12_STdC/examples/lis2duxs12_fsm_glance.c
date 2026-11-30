@@ -160,14 +160,14 @@ static volatile uint8_t deglance_event_catched = 0;
 
 void lis2duxs12_fsm_glance_handler(void)
 {
-  lis2duxs12_fsm_status_mainpage_t status;
+  uint8_t status;
   uint8_t fsm_out[8];
 
   /* Read output only if new xl value is available */
-  lis2duxs12_fsm_status_get(&dev_ctx, &status);
+  lis2duxs12_get_fsm_status(&dev_ctx, &status);
 
-  if (status.is_fsm1) {
-    lis2duxs12_fsm_out_get(&dev_ctx, fsm_out);
+  if (status & 0x1) {
+    lis2duxs12_get_fsm_out(&dev_ctx, fsm_out);
 
     switch(fsm_out[0]) {
     case 0x20:
@@ -202,7 +202,7 @@ void lis2duxs12_fsm_glance(void)
   lis2duxs12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2duxs12_device_id_get(&dev_ctx, &id);
+  lis2duxs12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUXS12_ID)
     while(1);
 
@@ -210,7 +210,7 @@ void lis2duxs12_fsm_glance(void)
   lis2duxs12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2duxs12_init_set(&dev_ctx);
+  lis2duxs12_set_init(&dev_ctx);
 
   /* Start Machine Learning Core configuration */
   for ( i = 0; i < (sizeof(lis2duxs12_glance_detection_conf_0) / sizeof(struct mems_conf_op) ); i++ ) {

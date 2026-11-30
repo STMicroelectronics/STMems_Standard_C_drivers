@@ -164,7 +164,7 @@ void lis2duxs12_sixd_handler(void)
 {
   lis2duxs12_all_sources_t status;
 
-  lis2duxs12_all_sources_get(&dev_ctx, &status);
+  lis2duxs12_get_all_sources(&dev_ctx, &status);
 
   sixd_event = (status.six_d    << 6) |
                (status.six_d_zh << 5) |
@@ -200,7 +200,7 @@ void lis2duxs12_sixd(void)
   lis2duxs12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2duxs12_device_id_get(&dev_ctx, &id);
+  lis2duxs12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUXS12_ID)
     while(1);
 
@@ -208,23 +208,23 @@ void lis2duxs12_sixd(void)
   lis2duxs12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2duxs12_init_set(&dev_ctx);
+  lis2duxs12_set_init(&dev_ctx);
 
   val.mode = LIS2DUXS12_6D;
   val.threshold = LIS2DUXS12_DEG_60;
-  lis2duxs12_sixd_config_set(&dev_ctx, val);
+  lis2duxs12_set_sixd_config(&dev_ctx, val);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUXS12_2g;
   md.odr = LIS2DUXS12_200Hz_LP;
-  lis2duxs12_mode_set(&dev_ctx, &md);
+  lis2duxs12_set_mode(&dev_ctx, &md);
 
   /* Configure interrupt pins */
   int1_route.six_d   = PROPERTY_ENABLE;
-  lis2duxs12_pin_int1_route_set(&dev_ctx, &int1_route);
+  lis2duxs12_set_pin_int1_route(&dev_ctx, &int1_route);
 
   int_mode.int_cfg = LIS2DUXS12_INT_LEVEL;
-  lis2duxs12_int_config_set(&dev_ctx, &int_mode);
+  lis2duxs12_set_int_config(&dev_ctx, &int_mode);
 
   /* wait forever and triggers when sixd event is caught */
   while(1)

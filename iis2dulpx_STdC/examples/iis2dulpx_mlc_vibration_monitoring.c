@@ -161,14 +161,14 @@ static volatile uint8_t high_vibration = 0;
 
 void iis2dulpx_vibration_monitoring_handler(void)
 {
-  iis2dulpx_mlc_status_mainpage_t status;
+  uint8_t status;
   uint8_t mlc_out;
 
   /* Read output only if new xl value is available */
-  iis2dulpx_mlc_status_get(&dev_ctx, &status);
+  iis2dulpx_get_mlc_status(&dev_ctx, &status);
 
-  if (status.is_mlc1) {
-    iis2dulpx_mlc_out_get(&dev_ctx, &mlc_out);
+  if (status & 0x1) {
+    iis2dulpx_get_mlc_out(&dev_ctx, &mlc_out);
 
     switch(mlc_out) {
     case 0:
@@ -205,7 +205,7 @@ void iis2dulpx_vibration_monitoring(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 

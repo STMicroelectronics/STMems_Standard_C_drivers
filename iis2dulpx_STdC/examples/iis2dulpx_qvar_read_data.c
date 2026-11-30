@@ -161,7 +161,7 @@ static volatile uint8_t qvar_drdy_event = 0;
 
 void iis2dulpx_qvar_drdy_handler(void)
 {
-  iis2dulpx_status_get(&dev_ctx, &status);
+  iis2dulpx_get_status(&dev_ctx, &status);
   if (status.drdy) {
     qvar_drdy_event = 1;
   }
@@ -191,7 +191,7 @@ void iis2dulpx_qvar_read_data(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 
@@ -199,24 +199,24 @@ void iis2dulpx_qvar_read_data(void)
   iis2dulpx_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  iis2dulpx_init_set(&dev_ctx);
+  iis2dulpx_set_init(&dev_ctx);
 
   /* Configure interrupt pins */
   int_route.drdy       = PROPERTY_ENABLE;
   int_route.int_on_res = PROPERTY_ENABLE;
-  iis2dulpx_pin_int1_route_set(&dev_ctx, &int_route);
+  iis2dulpx_set_pin_int1_route(&dev_ctx, &int_route);
 
   /* Set Output Data Rate */
   md.fs =  IIS2DULPX_4g;
   md.bw = IIS2DULPX_ODR_div_4;
   md.odr = IIS2DULPX_25Hz_LP;
-  iis2dulpx_mode_set(&dev_ctx, &md);
+  iis2dulpx_set_mode(&dev_ctx, &md);
 
   /* Enable AH/QVAR function */
   qvar_mode.ah_qvar_en = 1;
   qvar_mode.ah_qvar_zin = IIS2DULPX_520MOhm;
   qvar_mode.ah_qvar_gain = IIS2DULPX_GAIN_0_5;
-  iis2dulpx_ah_qvar_mode_set(&dev_ctx, qvar_mode);
+  iis2dulpx_set_ah_qvar_mode(&dev_ctx, qvar_mode);
 
   /* Read wvar samples at drdy */
   while(1)
@@ -225,8 +225,8 @@ void iis2dulpx_qvar_read_data(void)
     if (qvar_drdy_event) {
       qvar_drdy_event = 0;
 
-      iis2dulpx_ah_qvar_data_get(&dev_ctx, &data);
-      iis2dulpx_xl_data_get(&dev_ctx, &md, &data_xl);
+      iis2dulpx_get_ah_qvar_data(&dev_ctx, &data);
+      iis2dulpx_get_xl_data(&dev_ctx, &md, &data_xl);
 
       snprintf((char*)tx_buffer, sizeof(tx_buffer),"Acceleration [mg]:%4.2f\t%4.2f\t%4.2f - QVAR [LSB]: %d\r\n",
                data_xl.mg[0], data_xl.mg[1], data_xl.mg[2], data.raw);

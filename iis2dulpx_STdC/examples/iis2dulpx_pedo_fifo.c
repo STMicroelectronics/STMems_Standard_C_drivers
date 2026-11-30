@@ -170,7 +170,7 @@ void iis2dulpx_pedo_fifo_handler(void)
 {
   uint8_t wmflag = 0;
 
-  iis2dulpx_fifo_wtm_flag_get(&dev_ctx, &wmflag);
+  iis2dulpx_get_fifo_wtm_flag(&dev_ctx, &wmflag);
 
   if (wmflag > 0) {
     fifo_wtm_event = 1;
@@ -201,7 +201,7 @@ void iis2dulpx_pedo_fifo(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 
@@ -209,42 +209,42 @@ void iis2dulpx_pedo_fifo(void)
   iis2dulpx_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  iis2dulpx_init_set(&dev_ctx);
+  iis2dulpx_set_init(&dev_ctx);
 
-  iis2dulpx_embedded_state_set(&dev_ctx, PROPERTY_ENABLE);
+  iis2dulpx_set_embedded_state(&dev_ctx, PROPERTY_ENABLE);
 
-  iis2dulpx_embedded_int_cfg_set(&dev_ctx, IIS2DULPX_EMBEDDED_INT_LATCHED);
+  iis2dulpx_set_embedded_int_cfg(&dev_ctx, IIS2DULPX_EMBEDDED_INT_LATCHED);
 
-  iis2dulpx_stpcnt_debounce_set(&dev_ctx, 4);
+  iis2dulpx_set_stpcnt_debounce(&dev_ctx, 4);
 
   stpcnt_mode.step_counter_enable = PROPERTY_ENABLE;
   stpcnt_mode.false_step_rej = PROPERTY_DISABLE;
   stpcnt_mode.step_counter_in_fifo = PROPERTY_ENABLE;
-  iis2dulpx_stpcnt_mode_set(&dev_ctx, stpcnt_mode);
+  iis2dulpx_set_stpcnt_mode(&dev_ctx, stpcnt_mode);
 
-  iis2dulpx_stpcnt_rst_step_set(&dev_ctx);
+  iis2dulpx_set_stpcnt_rst_step(&dev_ctx);
 
   /* Set FIFO mode */
   fifo_mode.store = IIS2DULPX_FIFO_2X;
   fifo_mode.operation = IIS2DULPX_STREAM_MODE;
-  iis2dulpx_fifo_mode_set(&dev_ctx, fifo_mode);
-  iis2dulpx_fifo_watermark_set(&dev_ctx, NUM_FIFO_ENTRY);
+  iis2dulpx_set_fifo_mode(&dev_ctx, fifo_mode);
+  iis2dulpx_set_fifo_watermark(&dev_ctx, NUM_FIFO_ENTRY);
   fifo_batch.dec_ts = IIS2DULPX_DEC_TS_1;
   fifo_batch.bdr_xl = IIS2DULPX_BDR_XL_ODR_OFF;
-  iis2dulpx_fifo_batch_set(&dev_ctx, fifo_batch);
-  iis2dulpx_fifo_stop_on_wtm_set(&dev_ctx, IIS2DULPX_FIFO_EV_WTM);
+  iis2dulpx_set_fifo_batch(&dev_ctx, fifo_batch);
+  iis2dulpx_set_fifo_stop_on_wtm(&dev_ctx, IIS2DULPX_FIFO_EV_WTM);
 
-  iis2dulpx_timestamp_set(&dev_ctx, PROPERTY_ENABLE);
+  iis2dulpx_set_timestamp(&dev_ctx, PROPERTY_ENABLE);
 
   /* Configure interrupt pins */
   int1_route.fifo_th = PROPERTY_ENABLE;
-  iis2dulpx_pin_int1_route_set(&dev_ctx, &int1_route);
+  iis2dulpx_set_pin_int1_route(&dev_ctx, &int1_route);
 
   /* Set Output Data Rate */
   md.fs =  IIS2DULPX_4g;
   md.bw = IIS2DULPX_ODR_div_4;
   md.odr = IIS2DULPX_25Hz_LP;
-  iis2dulpx_mode_set(&dev_ctx, &md);
+  iis2dulpx_set_mode(&dev_ctx, &md);
 
   /* Read samples in polling mode (no int). */
   while(1)
@@ -256,12 +256,12 @@ void iis2dulpx_pedo_fifo(void)
       fifo_wtm_event = 0;
 
       /* Read number of samples in FIFO */
-      iis2dulpx_fifo_data_level_get(&dev_ctx, &num);
+      iis2dulpx_get_fifo_data_level(&dev_ctx, &num);
 
       snprintf((char *)tx_buffer, sizeof(tx_buffer), "-- %d in FIFO\r\n", num);
       tx_com(tx_buffer, strlen((char const *)tx_buffer));
       while (num--) {
-        iis2dulpx_fifo_data_get(&dev_ctx, &md, &fifo_mode, &fdata);
+        iis2dulpx_get_fifo_data(&dev_ctx, &md, &fifo_mode, &fdata);
 
         switch (fdata.tag) {
         case IIS2DULPX_STEP_COUNTER_TAG:

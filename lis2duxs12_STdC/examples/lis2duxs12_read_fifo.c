@@ -172,7 +172,7 @@ void lis2duxs12_read_fifo_handler(void)
 {
   uint8_t wmflag = 0;
 
-  lis2duxs12_fifo_wtm_flag_get(&dev_ctx, &wmflag);
+  lis2duxs12_get_fifo_wtm_flag(&dev_ctx, &wmflag);
 
   if (wmflag > 0) {
     fifo_wtm_event = 1;
@@ -201,7 +201,7 @@ void lis2duxs12_read_fifo(void)
   lis2duxs12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2duxs12_device_id_get(&dev_ctx, &id);
+  lis2duxs12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUXS12_ID)
     while(1);
 
@@ -209,30 +209,30 @@ void lis2duxs12_read_fifo(void)
   lis2duxs12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2duxs12_init_set(&dev_ctx);
+  lis2duxs12_set_init(&dev_ctx);
 
   /* Set FIFO watermark to 32 sample(s) */
   fifo_mode.store = LIS2DUXS12_FIFO_1X;
   fifo_mode.xl_only = 0;
   fifo_mode.operation = LIS2DUXS12_STREAM_MODE;
-  lis2duxs12_fifo_mode_set(&dev_ctx, fifo_mode);
-  lis2duxs12_fifo_watermark_set(&dev_ctx, NUM_FIFO_ENTRY);
+  lis2duxs12_set_fifo_mode(&dev_ctx, fifo_mode);
+  lis2duxs12_set_fifo_watermark(&dev_ctx, NUM_FIFO_ENTRY);
   batch.dec_ts = LIS2DUXS12_DEC_TS_32;
   batch.bdr_xl = LIS2DUXS12_BDR_XL_ODR;
-  lis2duxs12_fifo_batch_set(&dev_ctx, batch);
-  lis2duxs12_fifo_stop_on_wtm_set(&dev_ctx, LIS2DUXS12_FIFO_EV_WTM);
+  lis2duxs12_set_fifo_batch(&dev_ctx, batch);
+  lis2duxs12_set_fifo_stop_on_wtm(&dev_ctx, LIS2DUXS12_FIFO_EV_WTM);
 
-  lis2duxs12_timestamp_set(&dev_ctx, PROPERTY_ENABLE);
+  lis2duxs12_set_timestamp(&dev_ctx, PROPERTY_ENABLE);
 
   /* Configure interrupt pins */
   int1_route.fifo_th = PROPERTY_ENABLE;
-  lis2duxs12_pin_int1_route_set(&dev_ctx, &int1_route);
+  lis2duxs12_set_pin_int1_route(&dev_ctx, &int1_route);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUXS12_4g;
   md.bw = LIS2DUXS12_ODR_div_4;
   md.odr = LIS2DUXS12_25Hz_LP;
-  lis2duxs12_mode_set(&dev_ctx, &md);
+  lis2duxs12_set_mode(&dev_ctx, &md);
 
   /* wait forever (FIFO samples read with irq) */
   while (1) {
@@ -244,12 +244,12 @@ void lis2duxs12_read_fifo(void)
       fifo_wtm_event = 0;
 
       /* Read number of samples in FIFO */
-      lis2duxs12_fifo_data_level_get(&dev_ctx, &num);
+      lis2duxs12_get_fifo_data_level(&dev_ctx, &num);
 
       snprintf((char *)tx_buffer, sizeof(tx_buffer), "-- %d in FIFO\r\n", num);
       tx_com(tx_buffer, strlen((char const *)tx_buffer));
       while (num--) {
-        lis2duxs12_fifo_data_get(&dev_ctx, &md, &fifo_mode, &fdata);
+        lis2duxs12_get_fifo_data(&dev_ctx, &md, &fifo_mode, &fdata);
 
         switch (fdata.tag) {
         case LIS2DUXS12_XL_ONLY_2X_TAG:

@@ -167,7 +167,7 @@ void lis2duxs12_tap_handler(void)
 {
   lis2duxs12_all_sources_t status;
 
-  lis2duxs12_all_sources_get(&dev_ctx, &status);
+  lis2duxs12_get_all_sources(&dev_ctx, &status);
 
   if (status.single_tap) {
     fifo_1_tap_event = 1;
@@ -204,7 +204,7 @@ void lis2duxs12_tap(void)
   lis2duxs12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2duxs12_device_id_get(&dev_ctx, &id);
+  lis2duxs12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUXS12_ID)
     while(1);
 
@@ -212,10 +212,10 @@ void lis2duxs12_tap(void)
   lis2duxs12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2duxs12_init_set(&dev_ctx);
+  lis2duxs12_set_init(&dev_ctx);
 
   int_mode.int_cfg = LIS2DUXS12_INT_LATCHED;
-  lis2duxs12_int_config_set(&dev_ctx, &int_mode);
+  lis2duxs12_set_int_config(&dev_ctx, &int_mode);
 
   val.axis = LIS2DUXS12_TAP_ON_Z;
   val.pre_still_ths = 125.0f / 62.5f;
@@ -233,19 +233,19 @@ void lis2duxs12_tap(void)
   val.triple_tap_on = 1;
   val.wait_end_latency = 1;
 
-  lis2duxs12_tap_config_set(&dev_ctx, val);
+  lis2duxs12_set_tap_config(&dev_ctx, val);
 
   /* Configure interrupt pins */
   int1_route.tap   = PROPERTY_ENABLE;
-  lis2duxs12_pin_int1_route_set(&dev_ctx, &int1_route);
+  lis2duxs12_set_pin_int1_route(&dev_ctx, &int1_route);
 
   int_mode.int_cfg = LIS2DUXS12_INT_LEVEL;
-  lis2duxs12_int_config_set(&dev_ctx, &int_mode);
+  lis2duxs12_set_int_config(&dev_ctx, &int_mode);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUXS12_8g;
   md.odr = LIS2DUXS12_400Hz_LP;
-  lis2duxs12_mode_set(&dev_ctx, &md);
+  lis2duxs12_set_mode(&dev_ctx, &md);
 
   /* Read samples in polling mode (no int). */
   while(1)

@@ -159,14 +159,14 @@ static volatile uint8_t fourd_event_catched = 0;
 
 void iis2dulpx_fsm_fourd_handler(void)
 {
-  iis2dulpx_fsm_status_mainpage_t status;
+  uint8_t status;
   uint8_t fsm_out;
 
   /* Read output only if new xl value is available */
-  iis2dulpx_fsm_status_get(&dev_ctx, &status);
+  iis2dulpx_get_fsm_status(&dev_ctx, &status);
 
-  if (status.is_fsm1) {
-    iis2dulpx_fsm_out_get(&dev_ctx, &fsm_out);
+  if (status & 0x1) {
+    iis2dulpx_get_fsm_out(&dev_ctx, &fsm_out);
     fourd_event_catched = fsm_out;
   }
 }
@@ -192,7 +192,7 @@ void iis2dulpx_fsm_fourd(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 
@@ -201,7 +201,7 @@ void iis2dulpx_fsm_fourd(void)
 
 #if defined(NUCLEO_H503RB)
   /* if I3C is used then INT pin must be explicitly enabled */
-  iis2dulpx_i3c_int_en_set(&dev_ctx, 1);
+  iis2dulpx_set_i3c_int_en(&dev_ctx, 1);
 #endif
 
   /* Start Machine Learning Core configuration */

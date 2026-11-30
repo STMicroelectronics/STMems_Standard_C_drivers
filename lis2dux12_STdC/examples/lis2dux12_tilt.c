@@ -165,7 +165,7 @@ void lis2dux12_tilt_handler(void)
 {
   lis2dux12_embedded_status_t emb_status;
 
-  lis2dux12_embedded_status_get(&dev_ctx, &emb_status);
+  lis2dux12_get_embedded_status(&dev_ctx, &emb_status);
 
   if (emb_status.is_tilt) {
     tilt_event = 1;
@@ -195,7 +195,7 @@ void lis2dux12_tilt(void)
   lis2dux12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2dux12_device_id_get(&dev_ctx, &id);
+  lis2dux12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUX12_ID)
     while(1);
 
@@ -203,28 +203,28 @@ void lis2dux12_tilt(void)
   lis2dux12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2dux12_init_set(&dev_ctx);
+  lis2dux12_set_init(&dev_ctx);
 
-  lis2dux12_embedded_state_set(&dev_ctx, PROPERTY_ENABLE);
+  lis2dux12_set_embedded_state(&dev_ctx, PROPERTY_ENABLE);
 
   platform_delay(10);
 
-  lis2dux12_tilt_mode_set(&dev_ctx, 1);
+  lis2dux12_set_tilt_mode(&dev_ctx, 1);
 
   /* Configure interrupt pins */
   int1_route.tilt   = PROPERTY_ENABLE;
-  lis2dux12_emb_pin_int1_route_set(&dev_ctx, &int1_route);
+  lis2dux12_set_emb_pin_int1_route(&dev_ctx, &int1_route);
 
-  lis2dux12_embedded_int_cfg_set(&dev_ctx, LIS2DUX12_EMBEDDED_INT_LATCHED);
+  lis2dux12_set_embedded_int_cfg(&dev_ctx, LIS2DUX12_EMBEDDED_INT_LATCHED);
 
   int_mode.int_cfg = LIS2DUX12_INT_LEVEL;
-  lis2dux12_int_config_set(&dev_ctx, &int_mode);
+  lis2dux12_set_int_config(&dev_ctx, &int_mode);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUX12_2g;
   md.bw = LIS2DUX12_ODR_div_4;
   md.odr = LIS2DUX12_25Hz_LP;
-  lis2dux12_mode_set(&dev_ctx, &md);
+  lis2dux12_set_mode(&dev_ctx, &md);
 
   /* wait forever and triggers when tilt event is caught */
   while(1)

@@ -166,7 +166,7 @@ void iis2dulpx_step_handler(void)
 {
   iis2dulpx_embedded_status_t emb_status;
 
-  iis2dulpx_embedded_status_get(&dev_ctx, &emb_status);
+  iis2dulpx_get_embedded_status(&dev_ctx, &emb_status);
 
   if (emb_status.is_step_det) {
     step_event = 1;
@@ -197,7 +197,7 @@ void iis2dulpx_pedometer(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 
@@ -205,32 +205,32 @@ void iis2dulpx_pedometer(void)
   iis2dulpx_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  iis2dulpx_init_set(&dev_ctx);
+  iis2dulpx_set_init(&dev_ctx);
 
-  iis2dulpx_embedded_state_set(&dev_ctx, PROPERTY_ENABLE);
+  iis2dulpx_set_embedded_state(&dev_ctx, PROPERTY_ENABLE);
 
-  iis2dulpx_embedded_int_cfg_set(&dev_ctx, IIS2DULPX_EMBEDDED_INT_LATCHED);
+  iis2dulpx_set_embedded_int_cfg(&dev_ctx, IIS2DULPX_EMBEDDED_INT_LATCHED);
 
-  iis2dulpx_stpcnt_debounce_set(&dev_ctx, 4);
+  iis2dulpx_set_stpcnt_debounce(&dev_ctx, 4);
 
   stpcnt_mode.step_counter_enable = PROPERTY_ENABLE;
   stpcnt_mode.false_step_rej = PROPERTY_DISABLE;
-  iis2dulpx_stpcnt_mode_set(&dev_ctx, stpcnt_mode);
+  iis2dulpx_set_stpcnt_mode(&dev_ctx, stpcnt_mode);
 
-  iis2dulpx_stpcnt_rst_step_set(&dev_ctx);
+  iis2dulpx_set_stpcnt_rst_step(&dev_ctx);
 
   /* Configure interrupt pins */
   int1_route.step_det   = PROPERTY_ENABLE;
-  iis2dulpx_emb_pin_int1_route_set(&dev_ctx, &int1_route);
+  iis2dulpx_set_emb_pin_int1_route(&dev_ctx, &int1_route);
 
   int_mode.int_cfg = IIS2DULPX_INT_LEVEL;
-  iis2dulpx_int_config_set(&dev_ctx, &int_mode);
+  iis2dulpx_set_int_config(&dev_ctx, &int_mode);
 
   /* Set Output Data Rate */
   md.fs =  IIS2DULPX_4g;
   md.bw = IIS2DULPX_ODR_div_4;
   md.odr = IIS2DULPX_25Hz_LP;
-  iis2dulpx_mode_set(&dev_ctx, &md);
+  iis2dulpx_set_mode(&dev_ctx, &md);
 
   /* wait forever and triggers when step is detected */
   while(1)
@@ -238,7 +238,7 @@ void iis2dulpx_pedometer(void)
     if (step_event) {
       step_event = 0;
 
-      iis2dulpx_stpcnt_steps_get(&dev_ctx, &steps);
+      iis2dulpx_get_stpcnt_steps(&dev_ctx, &steps);
 
       /* print number of steps  */
       snprintf((char*)tx_buffer, sizeof(tx_buffer), "Steps: %d\r\n", steps);

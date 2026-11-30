@@ -165,7 +165,7 @@ void lis2duxs12_wu_handler(void)
 {
   lis2duxs12_all_sources_t status_all;
 
-  lis2duxs12_all_sources_get(&dev_ctx, &status_all);
+  lis2duxs12_get_all_sources(&dev_ctx, &status_all);
   if (status_all.wake_up) {
     wu_event = 1;
   }
@@ -195,7 +195,7 @@ void lis2duxs12_wakeup(void)
   lis2duxs12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2duxs12_device_id_get(&dev_ctx, &id);
+  lis2duxs12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUXS12_ID)
     while(1);
 
@@ -203,26 +203,26 @@ void lis2duxs12_wakeup(void)
   lis2duxs12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2duxs12_init_set(&dev_ctx);
+  lis2duxs12_set_init(&dev_ctx);
 
   val.wake_dur = LIS2DUXS12_0_ODR;
   val.sleep_dur = 0;
   val.wake_ths_weight = 1;
   val.wake_ths = 2;
   val.wake_enable = LIS2DUXS12_SLEEP_ON;
-  lis2duxs12_wakeup_config_set(&dev_ctx, val);
+  lis2duxs12_set_wakeup_config(&dev_ctx, val);
 
   /* Configure interrupt pins */
   int1_route.wake_up   = PROPERTY_ENABLE;
-  lis2duxs12_pin_int1_route_set(&dev_ctx, &int1_route);
+  lis2duxs12_set_pin_int1_route(&dev_ctx, &int1_route);
 
   int_mode.int_cfg = LIS2DUXS12_INT_LATCHED;
-  lis2duxs12_int_config_set(&dev_ctx, &int_mode);
+  lis2duxs12_set_int_config(&dev_ctx, &int_mode);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUXS12_2g;
   md.odr = LIS2DUXS12_200Hz_LP;
-  lis2duxs12_mode_set(&dev_ctx, &md);
+  lis2duxs12_set_mode(&dev_ctx, &md);
 
   /* wait forever and triggers when free-fall event is caught */
   while(1)

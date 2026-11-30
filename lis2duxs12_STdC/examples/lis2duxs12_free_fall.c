@@ -164,7 +164,7 @@ void lis2duxs12_ff_handler(void)
 {
   lis2duxs12_all_sources_t status_all;
 
-  lis2duxs12_all_sources_get(&dev_ctx, &status_all);
+  lis2duxs12_get_all_sources(&dev_ctx, &status_all);
   if (status_all.free_fall) {
     ff_event = 1;
   }
@@ -194,7 +194,7 @@ void lis2duxs12_free_fall(void)
   lis2duxs12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2duxs12_device_id_get(&dev_ctx, &id);
+  lis2duxs12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUXS12_ID)
     while(1);
 
@@ -202,22 +202,22 @@ void lis2duxs12_free_fall(void)
   lis2duxs12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2duxs12_init_set(&dev_ctx);
+  lis2duxs12_set_init(&dev_ctx);
 
-  lis2duxs12_ff_duration_set(&dev_ctx, 10);
-  lis2duxs12_ff_thresholds_set(&dev_ctx, LIS2DUXS12_312_mg);
+  lis2duxs12_set_ff_duration(&dev_ctx, 10);
+  lis2duxs12_set_ff_thresholds(&dev_ctx, LIS2DUXS12_312_mg);
 
   /* Configure interrupt pins */
   int1_route.free_fall   = PROPERTY_ENABLE;
-  lis2duxs12_pin_int1_route_set(&dev_ctx, &int1_route);
+  lis2duxs12_set_pin_int1_route(&dev_ctx, &int1_route);
 
   int_mode.int_cfg = LIS2DUXS12_INT_LATCHED;
-  lis2duxs12_int_config_set(&dev_ctx, &int_mode);
+  lis2duxs12_set_int_config(&dev_ctx, &int_mode);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUXS12_2g;
   md.odr = LIS2DUXS12_200Hz_LP;
-  lis2duxs12_mode_set(&dev_ctx, &md);
+  lis2duxs12_set_mode(&dev_ctx, &md);
 
   /* wait forever and triggers when free-fall event is caught */
   while(1)

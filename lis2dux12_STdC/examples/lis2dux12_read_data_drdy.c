@@ -190,7 +190,7 @@ void lis2dux12_read_data_drdy(void)
   lis2dux12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2dux12_device_id_get(&dev_ctx, &id);
+  lis2dux12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUX12_ID)
     while(1);
 
@@ -198,23 +198,23 @@ void lis2dux12_read_data_drdy(void)
   lis2dux12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2dux12_init_set(&dev_ctx);
+  lis2dux12_set_init(&dev_ctx);
 
   /* Configure interrupt pins */
   int_route.drdy   = PROPERTY_ENABLE;
-  lis2dux12_pin_int1_route_set(&dev_ctx, &int_route);
+  lis2dux12_set_pin_int1_route(&dev_ctx, &int_route);
   //lis2dux12_pin_int2_route_set(&dev_ctx, &int_route);
 
   /* Set Output Data Rate */
   md.fs =  LIS2DUX12_4g;
   md.bw = LIS2DUX12_ODR_div_4;
   md.odr = LIS2DUX12_25Hz_LP;
-  lis2dux12_mode_set(&dev_ctx, &md);
+  lis2dux12_set_mode(&dev_ctx, &md);
 
   /* wait forever (xl samples read with drdy irq) */
   while (1) {
     if (drdy_event > 0) {
-      lis2dux12_xl_data_get(&dev_ctx, &md, &data_xl);
+      lis2dux12_get_xl_data(&dev_ctx, &md, &data_xl);
 
       drdy_event = 0;
 
@@ -223,7 +223,7 @@ void lis2dux12_read_data_drdy(void)
               data_xl.mg[0], data_xl.mg[1], data_xl.mg[2]);
       tx_com(tx_buffer, strlen((char const*)tx_buffer));
 
-      lis2dux12_outt_data_get(&dev_ctx, &data_temp);
+      lis2dux12_get_outt_data(&dev_ctx, &data_temp);
 
       /* print Temp data  */
       snprintf((char*)tx_buffer, sizeof(tx_buffer), "Temp[degC]:%3.2f\r\n",

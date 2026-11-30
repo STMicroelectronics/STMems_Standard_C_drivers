@@ -191,7 +191,7 @@ static void lis2dux12_st_avg_5_samples(stmdev_ctx_t *ctx,
     lis2dux12_fifo_data_t tmp;
 
    // lis2dux12_data_get(ctx, md, &tmp);
-    lis2dux12_fifo_data_get(ctx, md, fmode, &tmp);
+    lis2dux12_get_fifo_data(ctx, md, fmode, &tmp);
 
     fdata->xl[0].mg[0] += tmp.xl[0].mg[0];
     fdata->xl[0].mg[1] += tmp.xl[0].mg[1];
@@ -229,7 +229,7 @@ void lis2dux12_self_test(void)
   lis2dux12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2dux12_device_id_get(&dev_ctx, &id);
+  lis2dux12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUX12_ID)
     while(1);
 
@@ -237,7 +237,7 @@ void lis2dux12_self_test(void)
   lis2dux12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2dux12_init_set(&dev_ctx);
+  lis2dux12_set_init(&dev_ctx);
 
   /*
    * Accelerometer Self Test
@@ -250,7 +250,7 @@ void lis2dux12_self_test(void)
      */
     md.fs =  LIS2DUX12_8g;
     md.odr = LIS2DUX12_OFF;
-    lis2dux12_mode_set(&dev_ctx, &md);
+    lis2dux12_set_mode(&dev_ctx, &md);
     platform_delay(10);
 
     /*
@@ -258,11 +258,11 @@ void lis2dux12_self_test(void)
      * 3. Set the XL_ONLY_FIFO bit in the FIFO_WTM (16h) register to 1.
      * 5. Set the FIFO_CTRL (15h) register to 00h to empty the FIFO
      */
-    lis2dux12_fifo_mode_get(&dev_ctx, &fifo_mode);
+    lis2dux12_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = LIS2DUX12_BYPASS_MODE;
     fifo_mode.xl_only = 1;
     fifo_mode.store = LIS2DUX12_FIFO_1X;
-    lis2dux12_fifo_mode_set(&dev_ctx, fifo_mode);
+    lis2dux12_set_fifo_mode(&dev_ctx, fifo_mode);
 
     /*
      * 4. Set the ST_SIGN_X and ST_SIGN_Y bits in the CTRL3 (12h) register to 1
@@ -270,9 +270,9 @@ void lis2dux12_self_test(void)
      *    (i.e. 001 for POSITIVE. Instead, for NEGATIVE is 010).
      */
     if (test == ST_POS)
-      lis2dux12_self_test_sign_set(&dev_ctx, LIS2DUX12_XL_ST_POSITIVE);
+      lis2dux12_set_self_test_sign(&dev_ctx, LIS2DUX12_XL_ST_POSITIVE);
     else
-      lis2dux12_self_test_sign_set(&dev_ctx, LIS2DUX12_XL_ST_NEGATIVE);
+      lis2dux12_set_self_test_sign(&dev_ctx, LIS2DUX12_XL_ST_NEGATIVE);
 
     /*
      * 6. Set ST[1:0] to "10"
@@ -286,22 +286,22 @@ void lis2dux12_self_test(void)
     md.fs =  LIS2DUX12_8g;
     md.odr = LIS2DUX12_200Hz_LP;
     md.bw = LIS2DUX12_ODR_div_2;
-    lis2dux12_mode_set(&dev_ctx, &md);
+    lis2dux12_set_mode(&dev_ctx, &md);
     platform_delay(50);
 
     /*
      * 8. Set the FIFO_CTRL (15h) register to 01h to start filling the FIFO.
      */
-    lis2dux12_fifo_mode_get(&dev_ctx, &fifo_mode);
+    lis2dux12_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = LIS2DUX12_FIFO_MODE;
-    lis2dux12_fifo_mode_set(&dev_ctx, fifo_mode);
+    lis2dux12_set_fifo_mode(&dev_ctx, fifo_mode);
 
     /*
      * 9. Read the first 5 samples from FIFO, compute the average for each
      *    axis, and save the result in OUT1.
      */
     do {
-      lis2dux12_fifo_data_level_get(&dev_ctx, &num);
+      lis2dux12_get_fifo_data_level(&dev_ctx, &num);
     } while (num < 5);
 
     lis2dux12_st_avg_5_samples(&dev_ctx, &md, &fifo_mode, &out1);
@@ -311,15 +311,15 @@ void lis2dux12_self_test(void)
      */
     md.fs =  LIS2DUX12_8g;
     md.odr = LIS2DUX12_OFF;
-    lis2dux12_mode_set(&dev_ctx, &md);
+    lis2dux12_set_mode(&dev_ctx, &md);
     platform_delay(10);
 
     /*
      * 11. Set the FIFO_CTRL (15h) register to 00h to empty the FIFO.
      */
-    lis2dux12_fifo_mode_get(&dev_ctx, &fifo_mode);
+    lis2dux12_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = LIS2DUX12_BYPASS_MODE;
-    lis2dux12_fifo_mode_set(&dev_ctx, fifo_mode);
+    lis2dux12_set_fifo_mode(&dev_ctx, fifo_mode);
 
     /*
      * 12. Set ST[1:0] to "01"
@@ -333,16 +333,16 @@ void lis2dux12_self_test(void)
     md.fs =  LIS2DUX12_8g;
     md.odr = LIS2DUX12_200Hz_LP;
     md.bw = LIS2DUX12_ODR_div_2;
-    lis2dux12_mode_set(&dev_ctx, &md);
+    lis2dux12_set_mode(&dev_ctx, &md);
     platform_delay(50);
 
     /*
      * 14. Set the FIFO_CTRL (15h) register to 01h to start filling the FIFO
      *     and wait 25ms.
      */
-    lis2dux12_fifo_mode_get(&dev_ctx, &fifo_mode);
+    lis2dux12_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = LIS2DUX12_FIFO_MODE;
-    lis2dux12_fifo_mode_set(&dev_ctx, fifo_mode);
+    lis2dux12_set_fifo_mode(&dev_ctx, fifo_mode);
     platform_delay(25);
 
     /*
@@ -350,7 +350,7 @@ void lis2dux12_self_test(void)
      *     axis, and save the result in OUT2.
      */
     do {
-      lis2dux12_fifo_data_level_get(&dev_ctx, &num);
+      lis2dux12_get_fifo_data_level(&dev_ctx, &num);
     } while (num < 5);
 
    lis2dux12_st_avg_5_samples(&dev_ctx, &md, &fifo_mode, &out2);
@@ -360,7 +360,7 @@ void lis2dux12_self_test(void)
      */
     md.fs =  LIS2DUX12_8g;
     md.odr = LIS2DUX12_OFF;
-    lis2dux12_mode_set(&dev_ctx, &md);
+    lis2dux12_set_mode(&dev_ctx, &md);
     platform_delay(10);
 
     /*
@@ -381,7 +381,7 @@ void lis2dux12_self_test(void)
      */
     md.fs =  LIS2DUX12_8g;
     md.odr = LIS2DUX12_OFF;
-    lis2dux12_mode_set(&dev_ctx, &md);
+    lis2dux12_set_mode(&dev_ctx, &md);
 
     /* check if stdev falls into given ranges */
     st_result = ST_FAIL;

@@ -190,7 +190,7 @@ void iis2dulpx_read_data_drdy(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 
@@ -198,23 +198,23 @@ void iis2dulpx_read_data_drdy(void)
   iis2dulpx_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  iis2dulpx_init_set(&dev_ctx);
+  iis2dulpx_set_init(&dev_ctx);
 
   /* Configure interrupt pins */
   int_route.drdy   = PROPERTY_ENABLE;
-  iis2dulpx_pin_int1_route_set(&dev_ctx, &int_route);
+  iis2dulpx_set_pin_int1_route(&dev_ctx, &int_route);
   //iis2dulpx_pin_int2_route_set(&dev_ctx, &int_route);
 
   /* Set Output Data Rate */
   md.fs =  IIS2DULPX_4g;
   md.bw = IIS2DULPX_ODR_div_4;
   md.odr = IIS2DULPX_25Hz_LP;
-  iis2dulpx_mode_set(&dev_ctx, &md);
+  iis2dulpx_set_mode(&dev_ctx, &md);
 
   /* wait forever (xl samples read with drdy irq) */
   while (1) {
     if (drdy_event > 0) {
-      iis2dulpx_xl_data_get(&dev_ctx, &md, &data_xl);
+      iis2dulpx_get_xl_data(&dev_ctx, &md, &data_xl);
 
       drdy_event = 0;
 
@@ -223,7 +223,7 @@ void iis2dulpx_read_data_drdy(void)
               data_xl.mg[0], data_xl.mg[1], data_xl.mg[2]);
       tx_com(tx_buffer, strlen((char const*)tx_buffer));
 
-      iis2dulpx_outt_data_get(&dev_ctx, &data_temp);
+      iis2dulpx_get_outt_data(&dev_ctx, &data_temp);
 
       /* print Temp data  */
       snprintf((char*)tx_buffer, sizeof(tx_buffer), "Temp[degC]:%3.2f\r\n",

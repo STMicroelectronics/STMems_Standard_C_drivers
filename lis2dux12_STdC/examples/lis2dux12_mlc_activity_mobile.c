@@ -163,14 +163,14 @@ static volatile uint8_t driving_event_catched = 0;
 
 void lis2dux12_mlc_activity_mobile_handler(void)
 {
-  lis2dux12_mlc_status_mainpage_t status;
+  uint8_t status;
   uint8_t mlc_out;
 
   /* Read output only if new xl value is available */
-  lis2dux12_mlc_status_get(&dev_ctx, &status);
+  lis2dux12_get_mlc_status(&dev_ctx, &status);
 
-  if (status.is_mlc1) {
-    lis2dux12_mlc_out_get(&dev_ctx, &mlc_out);
+  if (status & 0x1) {
+    lis2dux12_get_mlc_out(&dev_ctx, &mlc_out);
 
     switch(mlc_out) {
     case 0:
@@ -214,7 +214,7 @@ void lis2dux12_mlc_activity_mobile(void)
   lis2dux12_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  lis2dux12_device_id_get(&dev_ctx, &id);
+  lis2dux12_get_device_id(&dev_ctx, &id);
   if (id != LIS2DUX12_ID)
     while(1);
 
@@ -222,7 +222,7 @@ void lis2dux12_mlc_activity_mobile(void)
   lis2dux12_sw_reset(&dev_ctx);
 
   /* init bdu and add_inc */
-  lis2dux12_init_set(&dev_ctx);
+  lis2dux12_set_init(&dev_ctx);
 
   /* Start Machine Learning Core configuration */
   for ( i = 0; i < (sizeof(lis2dux12_activity_recognition_for_mobile_conf_0) / sizeof(struct mems_conf_op) ); i++ ) {

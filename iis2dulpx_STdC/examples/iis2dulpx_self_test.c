@@ -191,7 +191,7 @@ static void iis2dulpx_st_avg_5_samples(stmdev_ctx_t *ctx,
     iis2dulpx_fifo_data_t tmp;
 
    // iis2dulpx_data_get(ctx, md, &tmp);
-    iis2dulpx_fifo_data_get(ctx, md, fmode, &tmp);
+    iis2dulpx_get_fifo_data(ctx, md, fmode, &tmp);
 
     fdata->xl[0].mg[0] += tmp.xl[0].mg[0];
     fdata->xl[0].mg[1] += tmp.xl[0].mg[1];
@@ -229,7 +229,7 @@ void iis2dulpx_self_test(void)
   iis2dulpx_exit_deep_power_down(&dev_ctx);
 
   /* Check device ID */
-  iis2dulpx_device_id_get(&dev_ctx, &id);
+  iis2dulpx_get_device_id(&dev_ctx, &id);
   if (id != IIS2DULPX_ID)
     while(1);
 
@@ -247,7 +247,7 @@ void iis2dulpx_self_test(void)
      */
     md.fs =  IIS2DULPX_8g;
     md.odr = IIS2DULPX_OFF;
-    iis2dulpx_mode_set(&dev_ctx, &md);
+    iis2dulpx_set_mode(&dev_ctx, &md);
     platform_delay(10);
 
     /*
@@ -255,11 +255,11 @@ void iis2dulpx_self_test(void)
      * 3. Set the XL_ONLY_FIFO bit in the FIFO_WTM (16h) register to 1.
      * 5. Set the FIFO_CTRL (15h) register to 00h to empty the FIFO
      */
-    iis2dulpx_fifo_mode_get(&dev_ctx, &fifo_mode);
+    iis2dulpx_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = IIS2DULPX_BYPASS_MODE;
     fifo_mode.xl_only = 1;
     fifo_mode.store = IIS2DULPX_FIFO_1X;
-    iis2dulpx_fifo_mode_set(&dev_ctx, fifo_mode);
+    iis2dulpx_set_fifo_mode(&dev_ctx, fifo_mode);
 
     /*
      * 4. Set the ST_SIGN_X and ST_SIGN_Y bits in the CTRL3 (12h) register to 1
@@ -267,9 +267,9 @@ void iis2dulpx_self_test(void)
      *    (i.e. 001 for POSITIVE. Instead, for NEGATIVE is 010).
      */
     if (test == ST_POS)
-      iis2dulpx_self_test_sign_set(&dev_ctx, IIS2DULPX_XL_ST_POSITIVE);
+      iis2dulpx_set_self_test_sign(&dev_ctx, IIS2DULPX_XL_ST_POSITIVE);
     else
-      iis2dulpx_self_test_sign_set(&dev_ctx, IIS2DULPX_XL_ST_NEGATIVE);
+      iis2dulpx_set_self_test_sign(&dev_ctx, IIS2DULPX_XL_ST_NEGATIVE);
 
     /*
      * 6. Set ST[1:0] to "10"
@@ -283,22 +283,22 @@ void iis2dulpx_self_test(void)
     md.fs =  IIS2DULPX_8g;
     md.odr = IIS2DULPX_200Hz_LP;
     md.bw = IIS2DULPX_ODR_div_2;
-    iis2dulpx_mode_set(&dev_ctx, &md);
+    iis2dulpx_set_mode(&dev_ctx, &md);
     platform_delay(50);
 
     /*
      * 8. Set the FIFO_CTRL (15h) register to 01h to start filling the FIFO.
      */
-    iis2dulpx_fifo_mode_get(&dev_ctx, &fifo_mode);
+    iis2dulpx_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = IIS2DULPX_FIFO_MODE;
-    iis2dulpx_fifo_mode_set(&dev_ctx, fifo_mode);
+    iis2dulpx_set_fifo_mode(&dev_ctx, fifo_mode);
 
     /*
      * 9. Read the first 5 samples from FIFO, compute the average for each
      *    axis, and save the result in OUT1.
      */
     do {
-      iis2dulpx_fifo_data_level_get(&dev_ctx, &num);
+      iis2dulpx_get_fifo_data_level(&dev_ctx, &num);
     } while (num < 5);
 
     iis2dulpx_st_avg_5_samples(&dev_ctx, &md, &fifo_mode, &out1);
@@ -308,15 +308,15 @@ void iis2dulpx_self_test(void)
      */
     md.fs =  IIS2DULPX_8g;
     md.odr = IIS2DULPX_OFF;
-    iis2dulpx_mode_set(&dev_ctx, &md);
+    iis2dulpx_set_mode(&dev_ctx, &md);
     platform_delay(10);
 
     /*
      * 11. Set the FIFO_CTRL (15h) register to 00h to empty the FIFO.
      */
-    iis2dulpx_fifo_mode_get(&dev_ctx, &fifo_mode);
+    iis2dulpx_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = IIS2DULPX_BYPASS_MODE;
-    iis2dulpx_fifo_mode_set(&dev_ctx, fifo_mode);
+    iis2dulpx_set_fifo_mode(&dev_ctx, fifo_mode);
 
     /*
      * 12. Set ST[1:0] to "01"
@@ -330,16 +330,16 @@ void iis2dulpx_self_test(void)
     md.fs =  IIS2DULPX_8g;
     md.odr = IIS2DULPX_200Hz_LP;
     md.bw = IIS2DULPX_ODR_div_2;
-    iis2dulpx_mode_set(&dev_ctx, &md);
+    iis2dulpx_set_mode(&dev_ctx, &md);
     platform_delay(50);
 
     /*
      * 14. Set the FIFO_CTRL (15h) register to 01h to start filling the FIFO
      *     and wait 25ms.
      */
-    iis2dulpx_fifo_mode_get(&dev_ctx, &fifo_mode);
+    iis2dulpx_get_fifo_mode(&dev_ctx, &fifo_mode);
     fifo_mode.operation = IIS2DULPX_FIFO_MODE;
-    iis2dulpx_fifo_mode_set(&dev_ctx, fifo_mode);
+    iis2dulpx_set_fifo_mode(&dev_ctx, fifo_mode);
     platform_delay(25);
 
     /*
@@ -347,7 +347,7 @@ void iis2dulpx_self_test(void)
      *     axis, and save the result in OUT2.
      */
     do {
-      iis2dulpx_fifo_data_level_get(&dev_ctx, &num);
+      iis2dulpx_get_fifo_data_level(&dev_ctx, &num);
     } while (num < 5);
 
    iis2dulpx_st_avg_5_samples(&dev_ctx, &md, &fifo_mode, &out2);
@@ -357,7 +357,7 @@ void iis2dulpx_self_test(void)
      */
     md.fs =  IIS2DULPX_8g;
     md.odr = IIS2DULPX_OFF;
-    iis2dulpx_mode_set(&dev_ctx, &md);
+    iis2dulpx_set_mode(&dev_ctx, &md);
     platform_delay(10);
 
     /*
@@ -378,7 +378,7 @@ void iis2dulpx_self_test(void)
      */
     md.fs =  IIS2DULPX_8g;
     md.odr = IIS2DULPX_OFF;
-    iis2dulpx_mode_set(&dev_ctx, &md);
+    iis2dulpx_set_mode(&dev_ctx, &md);
 
     /* check if stdev falls into given ranges */
     st_result = ST_FAIL;
