@@ -397,3 +397,6 @@
 [submodule "ism6hgk256x_STdC/driver"]
 	path = ism6hgk256x_STdC/driver
 	url = https://github.com/STMicroelectronics/ism6hgk256x-pid
+[submodule "iis3dwb30is_STdC/driver"]
+	path = iis3dwb30is_STdC/driver
+	url = https://github.com/STMicroelectronics/iis3dwb30is-pid
