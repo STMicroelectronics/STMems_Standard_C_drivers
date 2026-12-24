@@ -146,7 +146,7 @@ void iis3dhhc_read_data_polling(void)
     iis3dhhc_status_get(&dev_ctx, &reg.status);
 
     if (reg.status.zyxda) {
-      /* Read magnetic field data */
+      /* Read acceleration data */
       memset(data_raw_acceleration, 0x00, 3 * sizeof(int16_t));
       iis3dhhc_acceleration_raw_get(&dev_ctx, data_raw_acceleration);
       acceleration_mg[0] = iis3dhhc_from_lsb_to_mg(
@@ -156,7 +156,7 @@ void iis3dhhc_read_data_polling(void)
       acceleration_mg[2] = iis3dhhc_from_lsb_to_mg(
                              data_raw_acceleration[2]);
       snprintf((char *)tx_buffer, sizeof(tx_buffer),
-              "Magnetic field [mG]:%4.2f\t%4.2f\t%4.2f\r\n",
+              "Acceleration [mg]:%4.2f\t%4.2f\t%4.2f\r\n",
               acceleration_mg[0], acceleration_mg[1], acceleration_mg[2]);
       tx_com( tx_buffer, strlen( (char const *)tx_buffer ) );
       /* Read temperature data */

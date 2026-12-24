@@ -185,7 +185,7 @@ void ism330dlc_read_data_polling(void)
     ism330dlc_status_reg_get(&dev_ctx, &reg.status_reg);
 
     if (reg.status_reg.xlda) {
-      /* Read magnetic field data */
+      /* Read acceleration data */
       memset(data_raw_acceleration, 0x00, 3 * sizeof(int16_t));
       ism330dlc_acceleration_raw_get(&dev_ctx, data_raw_acceleration);
       acceleration_mg[0] = ism330dlc_from_fs2g_to_mg(
@@ -201,7 +201,7 @@ void ism330dlc_read_data_polling(void)
     }
 
     if (reg.status_reg.gda) {
-      /* Read magnetic field data */
+      /* Read angular rate data */
       memset(data_raw_angular_rate, 0x00, 3 * sizeof(int16_t));
       ism330dlc_angular_rate_raw_get(&dev_ctx, data_raw_angular_rate);
       angular_rate_mdps[0] = ism330dlc_from_fs2000dps_to_mdps(
