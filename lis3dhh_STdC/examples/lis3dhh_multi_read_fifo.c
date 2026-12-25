@@ -20,7 +20,7 @@
 
 /*
  * This example was developed using the following STMicroelectronics
- * evaluation boards:2
+ * evaluation boards:
  *
  * - STEVAL_MKI109V3 + STEVAL-MKI180V1
  *
